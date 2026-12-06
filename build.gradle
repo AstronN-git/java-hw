@@ -6,17 +6,34 @@ repositories {
     mavenCentral()
 }
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
-    }
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.compilerArgs.add('-parameters')
 }
 
 dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.12.2'
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.1.3')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.security:spring-security-oauth2-jose'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 test {
     useJUnitPlatform()
+}
+
+[
+    demo4: 'hw7.demo4.Demo4LoginPath',
+    demo5: 'hw7.demo5.Demo5Roles',
+    demo7: 'hw7.demo7.Demo7Jwt'
+].each { name, applicationClass ->
+    tasks.register(name, JavaExec) {
+        group = 'application'
+        description = "Runs ${name} from the Spring Security homework."
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = applicationClass
+    }
 }
